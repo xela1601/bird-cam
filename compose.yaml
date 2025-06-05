@@ -1,0 +1,38 @@
+services:
+  bird-cam:
+    build: .              # uses the Dockerfile in this folder
+    container_name: bird-cam
+
+    # ── expose the web UI ─────────────────────────────────────────
+    ports:
+      - "8080:8080"       # host:container
+
+    # ── pass the webcam & mic through to the container ───────────
+    devices:
+      - "/dev/video0:/dev/video0"
+      - "/dev/snd:/dev/snd"
+
+    # ── runtime tuning via env-vars ──────────────────────────────
+    # Feel free to move these into a separate `.env` file and add:
+    #     env_file: .env
+    environment:
+      # video
+      VIDEO_DEVICE:  "/dev/video0"
+      VIDEO_FORMAT:  "mjpeg"
+      VIDEO_FPS:     "30"
+      VIDEO_BITRATE: "2000k"
+      # audio
+      ALSA_DEVICE:   "plughw:2,0"     # adjust to match `arecord -l`
+      AUDIO_BITRATE: "128k"
+      # server
+      PORT: "8080"
+
+    # ── keep it running after reboots and auto-recover ───────────
+    restart: unless-stopped
+
+    # simple “is FFmpeg still pushing data?” check (every 30 s)
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080 || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3

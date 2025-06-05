@@ -37,8 +37,8 @@ const WebSocket = require('ws');
 const cfg = {
   VIDEO_DEVICE   : process.env.VIDEO_DEVICE   || '/dev/video0',
   VIDEO_FORMAT   : process.env.VIDEO_FORMAT   || 'mjpeg',
-  VIDEO_WIDTH    : process.env.VIDEO_WIDTH    || '1280',
-  VIDEO_HEIGHT   : process.env.VIDEO_HEIGHT   || '720',
+  VIDEO_WIDTH    : '1280',
+  VIDEO_HEIGHT   : '720',
   VIDEO_FPS      : process.env.VIDEO_FPS      || '30',
   VIDEO_BITRATE  : process.env.VIDEO_BITRATE  || '2000k',
 
