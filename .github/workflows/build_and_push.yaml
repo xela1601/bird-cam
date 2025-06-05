@@ -12,6 +12,7 @@ on:
 jobs:
   docker:
     runs-on: ubuntu-latest
+    environment: DOCKERHUB
 
     steps:
       # 1️⃣  Check out the repo
