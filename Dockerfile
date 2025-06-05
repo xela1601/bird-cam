@@ -5,7 +5,7 @@ RUN apk add --no-cache ffmpeg
 
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci --production   # installs express + ws
+RUN npm ci --omit=dev   # installs express + ws
 
 COPY . .
 EXPOSE 8080
