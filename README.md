@@ -1,5 +1,7 @@
 # bird‑cam 🐦📷
 
+[![Build & Push bird-cam (arm64 on semver tags)](https://github.com/xela1601/bird-cam/actions/workflows/build_and_push.yaml/badge.svg)](https://github.com/xela1601/bird-cam/actions/workflows/build_and_push.yaml)
+
 **bird‑cam** is a zero‑config Docker image that turns any UVC webcam + mic on a Raspberry Pi 4/5 (64‑bit) into a browser‑viewable stream.
 
 * FFmpeg ↦ WebSocket ↦ JSMpeg  
