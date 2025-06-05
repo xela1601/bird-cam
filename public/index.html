@@ -11,11 +11,9 @@
 
 <script src="jsmpeg.min.js"></script>
 <script>
-    const url = 'ws://' + location.host + '/';   // same origin
-    new JSMpeg.Player(url, {
-        canvas: document.getElementById('cam'),
-        audio: true, loop: false
-    });
+    const url = (location.protocol === 'https:' ? 'wss' : 'ws')
+        + '://' + location.host + '/';
+    new JSMpeg.Player(url, {canvas: document.getElementById('cam'), audio: true});
 </script>
 </body>
 </html>
