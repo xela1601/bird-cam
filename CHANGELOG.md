@@ -3,6 +3,13 @@
 All notable changes to **bird‑cam** will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org).
 
+## [1.2.0] - 2025-06-05
+### Added
+- favicon
+- 
+### Changed
+- centering of div
+
 ## [1.1.0] - 2025-06-05
 ### Added
 - h1 heading to html

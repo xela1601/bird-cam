@@ -2,11 +2,31 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Bird Cam</title></head>
+    <title>Bird Cam</title>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <style>
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            padding: 16px;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
 <body>
-<div style="display:block; margin:auto; position:absolute; top:0; left:0; bottom:0; right:0;">
+<div class="main-container">
     <h1>Bird Cam</h1>
-    <canvas id="cam" width="1280" height="720"/>
+    <canvas id="cam" width="1280" height="720"></canvas>
 </div>
 
 <script src="jsmpeg.min.js"></script>
