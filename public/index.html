@@ -1,13 +1,21 @@
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Bird Cam</title></head>
+<head>
+    <meta charset="utf-8">
+    <title>Bird Cam</title></head>
 <body>
-<canvas id="cam" width="1280" height="720"></canvas>
+<div style="display:block; margin:auto; position:absolute; top:0; left:0; bottom:0; right:0;">
+    <h1>Bird Cam</h1>
+    <canvas id="cam" width="1280" height="720"/>
+</div>
+
 <script src="jsmpeg.min.js"></script>
 <script>
-  const url = 'ws://' + location.host + '/';   // same origin
-  new JSMpeg.Player(url, { canvas: document.getElementById('cam'),
-                           audio: true, loop: false });
+    const url = 'ws://' + location.host + '/';   // same origin
+    new JSMpeg.Player(url, {
+        canvas: document.getElementById('cam'),
+        audio: true, loop: false
+    });
 </script>
 </body>
 </html>
