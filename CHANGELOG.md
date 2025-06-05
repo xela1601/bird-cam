@@ -3,6 +3,10 @@
 All notable changes to **bird‑cam** will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org).
 
+## [1.0.1] - 2025-06-05
+### Added
+- curl to the docker image to fix its healthcheck
+
 ## [1.0.0] - 2025-06-05
 ### Added
 - Initial public release.

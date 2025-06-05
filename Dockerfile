@@ -1,7 +1,7 @@
 FROM node:20-alpine
 
 # tiny layer with FFmpeg CLI for capture/encode
-RUN apk add --no-cache ffmpeg
+RUN apk add --no-cache ffmpeg curl
 
 WORKDIR /app
 COPY package*.json ./
