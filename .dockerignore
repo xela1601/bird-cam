@@ -1,0 +1,29 @@
+# ── keep the build context minimal ───────────────────────
+.git
+.gitignore
+
+# never copy dev-side dependencies or caches
+node_modules
+.pnpm-store
+.yarn
+
+# editor / OS clutter
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# docs & misc that aren’t needed in the image
+README*
+*.md
+LICENSE*
+
+# test / coverage
+coverage
+tests
+__tests__
+
+# npm / yarn logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
