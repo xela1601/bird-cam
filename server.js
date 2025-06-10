@@ -28,84 +28,94 @@
 //  Then open   http://<pi-ip>:8080   and the stream pops up.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const { spawn } = require('child_process');
-const path      = require('path');
-const express   = require('express');
+const {spawn} = require('child_process');
+const path = require('path');
+const fs = require('fs');
+const express = require('express');
 const WebSocket = require('ws');
+
+const hlsDir = path.join(__dirname, 'public/hls');
+fs.mkdirSync(hlsDir, {recursive: true});
 
 // ─────────────────────── 1. Runtime configuration ───────────────────────────
 const cfg = {
-  VIDEO_DEVICE   : process.env.VIDEO_DEVICE   || '/dev/video0',
-  VIDEO_FORMAT   : process.env.VIDEO_FORMAT   || 'mjpeg',
-  VIDEO_WIDTH    : '1280',
-  VIDEO_HEIGHT   : '720',
-  VIDEO_FPS      : process.env.VIDEO_FPS      || '30',
-  VIDEO_BITRATE  : process.env.VIDEO_BITRATE  || '2000k',
+    VIDEO_DEVICE: process.env.VIDEO_DEVICE || '/dev/video0',
+    VIDEO_FORMAT: process.env.VIDEO_FORMAT || 'mjpeg',
+    VIDEO_WIDTH: '1280',
+    VIDEO_HEIGHT: '720',
+    VIDEO_FPS: process.env.VIDEO_FPS || '30',
+    VIDEO_BITRATE: process.env.VIDEO_BITRATE || '2000k',
 
-  ALSA_DEVICE    : process.env.ALSA_DEVICE    || 'default',
-  AUDIO_BITRATE  : process.env.AUDIO_BITRATE  || '128k',
+    ALSA_DEVICE: process.env.ALSA_DEVICE || 'default',
+    AUDIO_BITRATE: process.env.AUDIO_BITRATE || '128k',
 
-  PORT           : Number(process.env.PORT)   || 8080,
+    PORT: Number(process.env.PORT) || 8080,
 };
 
 // Helpful log of current effective settings
 console.table(cfg);
 
 // ─────────────────────── 2. Express + WebSocket ─────────────────────────────
-const app    = express();
+const app = express();
 const server = app.listen(cfg.PORT, () =>
     console.log(`⚡  open  http://localhost:${cfg.PORT}`));
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-const wss = new WebSocket.Server({ server });
+const wss = new WebSocket.Server({server});
 wss.on('connection', () => console.log('🔌  browser connected'));
 
 // ─────────────────────── 3. Spawn FFmpeg ────────────────────────────────────
 const ffmpegArgs = [
-  // Video input
-  '-f', 'v4l2',
-  '-input_format', cfg.VIDEO_FORMAT,
-  '-video_size',   `${cfg.VIDEO_WIDTH}x${cfg.VIDEO_HEIGHT}`,
-  '-framerate',    cfg.VIDEO_FPS,
-  '-i',            cfg.VIDEO_DEVICE,
+    /* video input ----------------------------------------------------------- */
+    '-f', 'v4l2',
+    '-input_format', cfg.VIDEO_FORMAT,
+    '-video_size', `${cfg.VIDEO_WIDTH}x${cfg.VIDEO_HEIGHT}`,
+    '-framerate', cfg.VIDEO_FPS,
+    '-i', cfg.VIDEO_DEVICE,
 
-  // Audio input
-  '-f', 'alsa',
-  '-i', cfg.ALSA_DEVICE,
+    /* audio input  (ONE occurrence!) --------------------------------------- */
+    '-f', 'alsa',
+    '-i', cfg.ALSA_DEVICE,
 
-  // Transcode → MPEG-TS (MPEG-1 video + MP2 audio)
-  '-codec:v', 'mpeg1video',
-  '-b:v',     cfg.VIDEO_BITRATE,
-  '-codec:a', 'mp2',
-  '-b:a',     cfg.AUDIO_BITRATE,
+    /* encode H.264 + AAC ---------------------------------------------------- */
+    '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'zerolatency',
+    '-b:v', cfg.VIDEO_BITRATE,
+    '-pix_fmt', 'yuv420p',
+    '-c:a', 'aac', '-b:a', cfg.AUDIO_BITRATE,
 
-  '-f', 'mpegts', '-'
+    /* rolling-window HLS ---------------------------------------------------- */
+    '-f', 'hls',
+    '-hls_time', '2',
+    '-hls_list_size', '300',             // 2 s × 300 ≈ 10 min
+    '-hls_flags', 'delete_segments',
+    path.join(hlsDir, 'stream.m3u8')
 ];
 
 console.log('ffmpeg', ffmpegArgs.join(' '));
 
-const ffmpeg = spawn('ffmpeg', ffmpegArgs, { stdio: ['ignore', 'pipe', 'pipe'] });
+const ffmpeg = spawn('ffmpeg', ffmpegArgs, {stdio: ['ignore', 'pipe', 'pipe']});
 
 ffmpeg.stdout.on('data', data => {
-  wss.clients.forEach(client => {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(data);
-    }
-  });
+    wss.clients.forEach(client => {
+        if (client.readyState === WebSocket.OPEN) {
+            client.send(data);
+        }
+    });
 });
 
 ffmpeg.stderr.on('data', d => process.stderr.write('ffmpeg: ' + d.toString()));
 
 ffmpeg.on('close', code => {
-  console.log(`ffmpeg exited with code ${code}`);
-  process.exit(code);
+    console.log(`ffmpeg exited with code ${code}`);
+    process.exit(code);
 });
 
 // ─────────────────────── 4. Graceful shutdown ───────────────────────────────
 function shutdown(signal) {
-  console.log(`\n${signal} received, shutting down…`);
-  ffmpeg.kill('SIGINT');
-  server.close(() => process.exit(0));
+    console.log(`\n${signal} received, shutting down…`);
+    ffmpeg.kill('SIGINT');
+    server.close(() => process.exit(0));
 }
+
 ['SIGINT', 'SIGTERM'].forEach(sig => process.on(sig, () => shutdown(sig)));
